@@ -1,5 +1,5 @@
 require 'time'
-require 'multi_json'
+require 'json'
 require 'uri'
 require 'net/http'
 
@@ -41,8 +41,8 @@ module FFMPEG
       fix_encoding(std_error)
 
       begin
-        @metadata = MultiJson.load(std_output, symbolize_keys: true)
-      rescue MultiJson::ParseError
+        @metadata = JSON.parse(std_output, symbolize_names: true)
+      rescue JSON::ParserError
         raise "Could not parse output from FFProbe:\n#{ std_output }"
       end
 
