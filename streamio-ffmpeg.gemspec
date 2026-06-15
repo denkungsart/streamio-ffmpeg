@@ -13,6 +13,7 @@ Gem::Specification.new do |s|
   s.summary     = "Wraps ffmpeg to read metadata and transcodes videos."
 
   s.add_dependency('json')
+  s.add_dependency('logger')
 
   s.add_development_dependency("rspec", "~> 3")
   s.add_development_dependency("rake")
