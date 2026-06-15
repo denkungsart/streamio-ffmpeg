@@ -93,11 +93,7 @@ module FFMPEG
 
           @video_stream = "#{video_stream[:codec_name]} (#{video_stream[:profile]}) (#{video_stream[:codec_tag_string]} / #{video_stream[:codec_tag]}), #{colorspace}, #{resolution} [SAR #{sar} DAR #{dar}]"
 
-          @rotation = if video_stream.key?(:tags) and video_stream[:tags].key?(:rotate)
-                        video_stream[:tags][:rotate].to_i
-                      else
-                        nil
-                      end
+          @rotation = rotation_from(video_stream)
         end
 
         @audio_streams = audio_streams.map do |stream|
@@ -208,6 +204,24 @@ module FFMPEG
     end
 
     protected
+    def rotation_from(video_stream)
+      if video_stream.key?(:tags) && video_stream[:tags].key?(:rotate)
+        return normalize_rotation(video_stream[:tags][:rotate])
+      end
+
+      display_matrix = Array(video_stream[:side_data_list]).find do |side_data|
+        side_data[:side_data_type] == 'Display Matrix' && side_data.key?(:rotation)
+      end
+      return nil unless display_matrix
+
+      normalize_rotation(-display_matrix[:rotation].to_f)
+    end
+
+    def normalize_rotation(rotation)
+      normalized = rotation.to_i % 360
+      normalized == 0 ? nil : normalized
+    end
+
     def aspect_from_dar
       calculate_aspect(dar)
     end
