@@ -41,7 +41,9 @@ module FFMPEG
       fix_encoding(std_error)
 
       begin
-        @metadata = JSON.parse(std_output, symbolize_names: true)
+        # ffprobe repeats a key when several tags map to the same name,
+        # e.g. the ID3 frames TYER and TDRC both become "date".
+        @metadata = JSON.parse(std_output, symbolize_names: true, allow_duplicate_key: true)
       rescue JSON::ParserError
         raise "Could not parse output from FFProbe:\n#{ std_output }"
       end

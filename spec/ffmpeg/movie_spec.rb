@@ -247,6 +247,15 @@ module FFMPEG
           end
         end
 
+        context "given a file with duplicate tags in the JSON output" do
+          let(:fixture_file) { 'file_with_duplicate_tags.txt' }
+
+          it "should keep the last value" do
+            expect(movie.format_tags[:date]).to eq("2004-08-17")
+            expect(movie.audio_codec).to eq("mp3")
+          end
+        end
+
         context "given an impossible DAR" do
           let(:fixture_file) { 'file_with_weird_dar.txt' }
 
