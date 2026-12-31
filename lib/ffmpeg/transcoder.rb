@@ -65,7 +65,7 @@ module FFMPEG
       FFMPEG.logger.info("Running transcoding...\n#{command}\n")
       @output = +""
 
-      Open3.popen3(*command) do |_stdin, _stdout, stderr, wait_thr|
+      Open3.popen3({ 'PATH' => ENV['PATH'] }, *command, unsetenv_others: true) do |_stdin, _stdout, stderr, wait_thr|
         begin
           yield(0.0) if block_given?
           next_line = Proc.new do |line|
